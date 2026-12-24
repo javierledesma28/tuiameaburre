@@ -101,7 +101,7 @@ export default function App() {
           <div className="mt-3 flex flex-wrap justify-center gap-5 font-mono text-sm text-muted/50">
             <a href="https://github.com/javierledesma28/tuiameaburre" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-muted/90">github</a>
             <a href="https://linkedin.com/in/ledesmajavier" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-muted/90">linkedin</a>
-            <button onClick={() => go("legal")} className="transition-colors hover:text-muted/90">{t("navLegal")}</button>
+            <a href="/privacidad" onClick={(e) => { e.preventDefault(); go("legal"); }} className="transition-colors hover:text-muted/90">{t("navLegal")}</a>
           </div>
         </footer>
       </div>

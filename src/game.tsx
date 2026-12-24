@@ -105,6 +105,11 @@ type GameCtx = {
 
 const Ctx = createContext<GameCtx>(null as any);
 
+// La única pantalla con dirección propia: así se puede enlazar /privacidad desde afuera.
+const LEGAL_PATH = "/privacidad";
+const screenFromUrl = (): Screen =>
+  window.location.pathname.replace(/\/+$/, "") === LEGAL_PATH ? "legal" : "home";
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const [credits, setCredits] = useState(0);
   const [creditCap, setCreditCap] = useState(10);
@@ -120,7 +125,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile>(null);
   // Siempre arrancamos en Inicio. (Si quedó una pregunta reciente en espera,
   // la pantalla de Preguntar la retoma sola cuando el usuario entra ahí.)
-  const [screen, setScreen] = useState<Screen>("home");
+  // Excepción: quien entra por /privacidad cae directo en Privacidad.
+  const [screen, setScreen] = useState<Screen>(screenFromUrl);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [confettiKey, setConfettiKey] = useState(0);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -194,6 +200,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    const onPop = () => setScreen(screenFromUrl());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const go = (next: Screen) => {
+    setScreen(next);
+    const inLegal = screenFromUrl() === "legal";
+    if ((next === "legal") !== inLegal) {
+      window.history.pushState(null, "", next === "legal" ? LEGAL_PATH : "/");
+    }
+  };
+
   const toast = (msg: string) => {
     setToastMsg(msg);
     window.clearTimeout(toastTimer.current);
@@ -228,7 +248,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     clearUnlocked: () => setUnlocked([]),
     profile,
     screen,
-    go: setScreen,
+    go,
     toast,
     toastMsg,
     confettiKey,
