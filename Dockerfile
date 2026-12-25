@@ -1,5 +1,5 @@
 # Stage 1: build the React/Vite frontend
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 # better-sqlite3 es un módulo nativo: necesita toolchain para compilar.
 RUN apk add --no-cache python3 make g++
@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: production — only server runtime + built dist
-FROM node:20-alpine
+FROM node:26-alpine
 WORKDIR /app
 # El toolchain también hace falta acá porque `npm ci --omit=dev` recompila better-sqlite3.
 RUN apk add --no-cache python3 make g++
